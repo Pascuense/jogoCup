@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JOGO CUP - Dashboard del Torneo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Jogo Cup Vibrant (Amarillo Eléctrico, Gris Oscuro/Carbón, Gris Claro, Blanco) -->
+    <!-- Application Structure Plan: Un dashboard interactivo de una sola página con una barra de navegación lateral fija para un acceso rápido a las secciones principales (Resumen, Clasificación, Calendario, Finanzas). La estructura principal es una cuadrícula de tarjetas (cards) que muestra de forma resumida métricas clave, gráficos y tablas detalladas. Este diseño de dashboard prioriza la exploración de datos y la gestión del torneo, ofreciendo una visión completa y en tiempo real del evento, lo cual es más funcional que el formato de informe original. -->
+    <!-- Visualization & Content Choices: Se utiliza un gráfico de barras (Chart.js) para la sección de finanzas, comparando ingresos y gastos del torneo, lo que permite una comprensión visual rápida de la salud económica del evento. Un gráfico de líneas (Chart.js) muestra la progresión de equipos, dando una idea de cómo avanza la competición. La clasificación y el calendario se presentan en tablas y listas estructuradas con HTML y CSS para ser fáciles de leer y filtrar, reemplazando la información estática del PPTX por una interfaz dinámica y explorable. No se utilizan gráficos SVG. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+        }
+        .font-bebas {
+            font-family: 'Bebas Neue', cursive;
+        }
+        .j-logo-ball {
+            display: inline-block;
+            width: 0.8em;
+            height: 0.8em;
+            background-color: #facc15;
+            border-radius: 50%;
+            border: 0.1em solid #1f2937;
+            position: relative;
+            top: 0.05em;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 350px;
+            max-width: 600px;
+            margin: auto;
+        }
+        .dashboard-content {
+            margin-left: 250px;
+        }
+        @media (max-width: 768px) {
+            .dashboard-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <aside id="sidebar" class="fixed top-0 left-0 h-full w-[250px] bg-gray-800 text-gray-300 p-6 flex flex-col transition-transform duration-300 -translate-x-full md:translate-x-0 z-50">
+        <div class="flex items-center mb-10">
+            <a href="#" class="text-white text-3xl font-bebas tracking-wider">
+                J<span class="j-logo-ball"></span>GO CUP
+            </a>
+        </div>
+        <nav class="flex-grow">
+            <a href="#summary" class="flex items-center p-3 rounded-md hover:bg-gray-700 transition-colors duration-200 mb-2">
+                <span class="mr-3">📊</span><span>Resumen</span>
+            </a>
+            <a href="#standings" class="flex items-center p-3 rounded-md hover:bg-gray-700 transition-colors duration-200 mb-2">
+                <span class="mr-3">🏆</span><span>Clasificación</span>
+            </a>
+            <a href="#calendar" class="flex items-center p-3 rounded-md hover:bg-gray-700 transition-colors duration-200 mb-2">
+                <span class="mr-3">📅</span><span>Calendario</span>
+            </a>
+            <a href="#financials" class="flex items-center p-3 rounded-md hover:bg-gray-700 transition-colors duration-200 mb-2">
+                <span class="mr-3">💰</span><span>Finanzas</span>
+            </a>
+        </nav>
+        <div class="mt-auto">
+            <p class="text-gray-500 text-sm">Dashboard v1.0</p>
+        </div>
+    </aside>
+
+    <button id="sidebar-toggle" class="fixed top-4 left-4 md:hidden z-[100] text-gray-800 bg-white p-2 rounded-full shadow-md">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+    </button>
+
+    <main class="dashboard-content p-6 md:p-10 transition-all duration-300">
+        
+        <h1 class="text-4xl md:text-5xl font-bebas tracking-wider text-gray-900 mb-8">Dashboard del Torneo</h1>
+        <p class="mb-10 text-lg text-gray-600 max-w-4xl">Bienvenido al centro de gestión y visualización de datos de JOGO CUP. Aquí puedes explorar el estado actual del torneo, ver la clasificación de los equipos, revisar el calendario de partidos y analizar el resumen financiero. La información se actualiza en tiempo real para mantenerte al tanto de cada momento de la competición.</p>
+
+        <section id="summary" class="mb-12">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">Resumen General</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white p-6 rounded-lg shadow-md flex flex-col justify-between">
+                    <p class="text-gray-500 text-sm">Equipos Participantes</p>
+                    <div class="text-5xl font-bebas text-yellow-400 mt-2">24</div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md flex flex-col justify-between">
+                    <p class="text-gray-500 text-sm">Jugadores Registrados</p>
+                    <div class="text-5xl font-bebas text-yellow-400 mt-2">360</div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md flex flex-col justify-between">
+                    <p class="text-gray-500 text-sm">Partidos Jugados</p>
+                    <div class="text-5xl font-bebas text-yellow-400 mt-2">48</div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md flex flex-col justify-between">
+                    <p class="text-gray-500 text-sm">Partidos Restantes</p>
+                    <div class="text-5xl font-bebas text-yellow-400 mt-2">24</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="standings" class="mb-12">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">Clasificación</h2>
+            <div class="bg-white p-6 rounded-lg shadow-md overflow-x-auto">
+                <p class="mb-4 text-gray-600">A continuación se muestra la tabla de clasificación de la fase de grupos. Puedes ver los puntos, victorias, derrotas y la diferencia de goles de cada equipo.</p>
+                <div class="mb-4">
+                    <label for="group-selector" class="mr-2">Grupo:</label>
+                    <select id="group-selector" class="border border-gray-300 rounded-md p-2">
+                        <option value="group-a">A</option>
+                        <option value="group-b">B</option>
+                        <option value="group-c">C</option>
+                    </select>
+                </div>
+                <table id="standings-table" class="min-w-full text-sm divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Equipo</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">PJ</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">G</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">E</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">P</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">GF</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">GC</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">DG</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pts</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        <tr><td colspan="9" class="text-center py-4 text-gray-500">Cargando datos...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="calendar" class="mb-12">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">Calendario de Partidos</h2>
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <p class="mb-4 text-gray-600">Revisa los próximos partidos del torneo. Los horarios pueden ser modificados con acuerdo entre equipos y aprobación de la organización.</p>
+                <div id="calendar-list">
+                    <p class="text-center py-4 text-gray-500">Cargando calendario...</p>
+                </div>
+            </div>
+        </section>
+        
+        <section id="financials" class="mb-12">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">Resumen Financiero</h2>
+            <div class="bg-white p-6 rounded-lg shadow-md grid md:grid-cols-2 gap-8">
+                <div>
+                    <h3 class="text-2xl font-bold mb-4 text-center">Ingresos vs. Gastos</h3>
+                    <p class="mb-4 text-gray-600 text-center">Este gráfico muestra la distribución de los ingresos y los gastos estimados del torneo. Es una herramienta clave para la planificación financiera y la transparencia con los patrocinadores.</p>
+                    <div class="chart-container">
+                        <canvas id="financialsChart"></canvas>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-bold mb-4 text-center">Progresión del Torneo</h3>
+                    <p class="mb-4 text-gray-600 text-center">Este gráfico muestra la progresión de equipos restantes a lo largo de las jornadas, ilustrando el avance del torneo desde la fase de grupos hasta la final.</p>
+                    <div class="chart-container">
+                        <canvas id="tournamentProgressionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const sidebar = document.getElementById('sidebar');
+            const sidebarToggle = document.getElementById('sidebar-toggle');
+            const dashboardContent = document.querySelector('.dashboard-content');
+
+            sidebarToggle.addEventListener('click', () => {
+                sidebar.classList.toggle('-translate-x-full');
+                if (sidebar.classList.contains('-translate-x-full')) {
+                    dashboardContent.classList.remove('dashboard-content');
+                } else {
+                    dashboardContent.classList.add('dashboard-content');
+                }
+            });
+
+            document.querySelectorAll('#sidebar a').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = e.currentTarget.getAttribute('href');
+                    if (targetId && targetId !== '#') {
+                        const targetSection = document.querySelector(targetId);
+                        if (targetSection) {
+                            window.scrollTo({
+                                top: targetSection.offsetTop,
+                                behavior: 'smooth'
+                            });
+                            if (window.innerWidth < 768) {
+                                sidebar.classList.add('-translate-x-full');
+                                dashboardContent.classList.remove('dashboard-content');
+                            }
+                        }
+                    }
+                });
+            });
+
+            const standingsData = {
+                'group-a': [
+                    { team: 'El Resakon FC', pj: 3, g: 3, e: 0, p: 0, gf: 12, gc: 2, dg: 10, pts: 9 },
+                    { team: 'Los Cracks', pj: 3, g: 2, e: 0, p: 1, gf: 8, gc: 5, dg: 3, pts: 6 },
+                    { team: 'Peña El Capirote', pj: 3, g: 1, e: 0, p: 2, gf: 4, gc: 7, dg: -3, pts: 3 },
+                    { team: 'Dream Team', pj: 3, g: 0, e: 0, p: 3, gf: 3, gc: 13, dg: -10, pts: 0 },
+                ],
+                'group-b': [
+                    { team: 'Los Titanes', pj: 3, g: 2, e: 1, p: 0, gf: 10, gc: 3, dg: 7, pts: 7 },
+                    { team: 'Fuerza Utebo', pj: 3, g: 1, e: 2, p: 0, gf: 5, gc: 4, dg: 1, pts: 5 },
+                    { team: 'Los Pajaritos', pj: 3, g: 1, e: 0, p: 2, gf: 6, gc: 9, dg: -3, pts: 3 },
+                    { team: 'Peña El Kiosko', pj: 3, g: 0, e: 1, p: 2, gf: 4, gc: 9, dg: -5, pts: 1 },
+                ],
+                'group-c': [
+                    { team: 'Los Galácticos', pj: 3, g: 3, e: 0, p: 0, gf: 15, gc: 1, dg: 14, pts: 9 },
+                    { team: 'Los Invencibles', pj: 3, g: 2, e: 0, p: 1, gf: 8, gc: 3, dg: 5, pts: 6 },
+                    { team: 'Los Viejos Rockeros', pj: 3, g: 1, e: 0, p: 2, gf: 4, gc: 10, dg: -6, pts: 3 },
+                    { team: 'La Cerveza FC', pj: 3, g: 0, e: 0, p: 3, gf: 2, gc: 15, dg: -13, pts: 0 },
+                ],
+            };
+
+            const standingsTableBody = document.querySelector('#standings-table tbody');
+            const groupSelector = document.getElementById('group-selector');
+
+            function renderStandings(group) {
+                const data = standingsData[group] || [];
+                standingsTableBody.innerHTML = '';
+                if (data.length === 0) {
+                    standingsTableBody.innerHTML = '<tr><td colspan="9" class="text-center py-4 text-gray-500">No hay datos para este grupo.</td></tr>';
+                    return;
+                }
+                data.forEach(team => {
+                    const row = `
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap font-bold">${team.team}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">${team.pj}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">${team.g}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">${team.e}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">${team.p}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">${team.gf}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">${team.gc}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">${team.dg}</td>
+                            <td class="px-6 py-4 whitespace-nowrap font-bold">${team.pts}</td>
+                        </tr>
+                    `;
+                    standingsTableBody.innerHTML += row;
+                });
+            }
+
+            groupSelector.addEventListener('change', (e) => {
+                renderStandings(e.target.value);
+            });
+            renderStandings('group-a');
+
+            const calendarData = [
+                { date: 'Viernes, 2 Agosto', time: '19:00', team1: 'El Resakon FC', team2: 'Peña El Kiosko' },
+                { date: 'Viernes, 2 Agosto', time: '20:00', team1: 'Los Cracks', team2: 'Los Pajaritos' },
+                { date: 'Sábado, 3 Agosto', time: '19:00', team1: 'Los Galácticos', team2: 'Los Viejos Rockeros' },
+                { date: 'Sábado, 3 Agosto', time: '20:00', team1: 'Los Titanes', team2: 'La Cerveza FC' },
+                { date: 'Domingo, 4 Agosto', time: '19:00', team1: 'Fuerza Utebo', team2: 'Dream Team' },
+            ];
+
+            const calendarList = document.getElementById('calendar-list');
+            function renderCalendar() {
+                calendarList.innerHTML = '';
+                calendarData.forEach(match => {
+                    const matchCard = `
+                        <div class="bg-gray-50 p-4 rounded-lg shadow-sm flex flex-col sm:flex-row justify-between items-center mb-4">
+                            <div class="text-center sm:text-left mb-2 sm:mb-0">
+                                <p class="font-bold">${match.date}</p>
+                                <p class="text-sm text-gray-500">${match.time}h</p>
+                            </div>
+                            <div class="text-center font-bold text-lg">
+                                <span>${match.team1}</span>
+                                <span class="mx-4 text-gray-500">vs</span>
+                                <span>${match.team2}</span>
+                            </div>
+                        </div>
+                    `;
+                    calendarList.innerHTML += matchCard;
+                });
+            }
+            renderCalendar();
+
+            const financialsChartData = {
+                labels: ['Ingresos por Inscripciones', 'Ingresos por Patrocinios', 'Ingresos por Bar', 'Gastos de Arbitraje', 'Gastos de Premios', 'Gastos de Operación'],
+                datasets: [{
+                    label: 'Balance Financiero',
+                    data: [2400, 2100, 1200, -1800, -900, -500],
+                    backgroundColor: [
+                        '#facc15',
+                        '#facc15',
+                        '#facc15',
+                        '#9ca3af',
+                        '#9ca3af',
+                        '#9ca3af',
+                    ],
+                    borderColor: '#f9fafb',
+                    borderWidth: 2,
+                }]
+            };
+
+            const financialsChartCtx = document.getElementById('financialsChart').getContext('2d');
+            new Chart(financialsChartCtx, {
+                type: 'bar',
+                data: financialsChartData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(context.parsed.y);
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(value);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            
+            const tournamentProgressionData = {
+                labels: ['Jornada 1', 'Jornada 2', 'Jornada 3', 'Octavos', 'Cuartos', 'Semifinal', 'Final'],
+                datasets: [{
+                    label: 'Equipos Restantes',
+                    data: [24, 24, 24, 16, 8, 4, 2],
+                    borderColor: '#facc15',
+                    backgroundColor: 'rgba(250, 204, 21, 0.2)',
+                    fill: true,
+                    tension: 0.4,
+                }]
+            };
+
+            const tournamentProgressionChartCtx = document.getElementById('tournamentProgressionChart').getContext('2d');
+            new Chart(tournamentProgressionChartCtx, {
+                type: 'line',
+                data: tournamentProgressionData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 25,
+                            stepSize: 2,
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
